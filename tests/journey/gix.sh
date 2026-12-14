@@ -224,6 +224,25 @@ title "gix (with repository)"
 (with "a git repository"
   snapshot="$snapshot/repository"
 
+  (sandbox
+    git init -q
+    git config remote.origin.url https://example.com/repo
+
+    it "folds case in config filter bracket members and ranges" && {
+      "$exe_plumbing" --no-verbose config '[C]ore' >core-config
+      expect_run $SUCCESSFULLY grep -Fxq '[core]' core-config
+      "$exe_plumbing" --no-verbose config 'remote.[O]rigin.url' >remote-config
+      expect_run $SUCCESSFULLY grep -Fxq '[remote "origin"]' remote-config
+      "$exe_plumbing" --no-verbose config 'remote.[A-_]*.url' >remote-config
+      expect_run $SUCCESSFULLY grep -Fxq '[remote "origin"]' remote-config
+    }
+
+    it "requires lowercase character class names in config filters" && {
+      "$exe_plumbing" --no-verbose config '[[:ALPHA:]]*' >invalid-config
+      expect_run $WITH_FAILURE grep -Fxq '[core]' invalid-config
+    }
+  )
+
   title "gix editor"
   (sandbox
     git init -q

@@ -160,7 +160,9 @@ impl Filter {
     }
 
     fn matches_section(&self, section: &gix::config::file::SectionRef<'_>) -> bool {
-        let ignore_case = gix::glob::wildmatch::Mode::IGNORE_CASE;
+        use gix::glob::wildmatch::Mode;
+
+        let ignore_case = Mode::IGNORE_CASE | Mode::FOLD_PATTERN_CASE;
 
         if !gix::glob::wildmatch(self.name.as_bytes().into(), section.header().name(), ignore_case) {
             return false;
